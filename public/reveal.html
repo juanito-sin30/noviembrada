@@ -6,6 +6,7 @@
 <title>Noviembrada · Revelación</title>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css">
+<link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js" onerror="window.__mlFail=1"></script>
 <style>
 :root{
@@ -308,6 +309,8 @@ window.__bootReveal = function(){
   const Z_ST = 15.8, PITCH = 48;
   const PAD = { top: 70, bottom: 190, left: 0, right: 0 };   // la lista de abajo y los botones de arriba no tapan a la ficha
 
+  // iPhone/iPad: menos resolución, sin edificios 3D y precarga corta (el mapa pesa mucho en Safari)
+  const IOS = params.get('ios') === '1' || /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   function webglOk(){
     try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch(_){ return false; }
   }
@@ -322,15 +325,18 @@ window.__bootReveal = function(){
       map = new maplibregl.Map({
         container: 'map', style: 'https://tiles.openfreemap.org/styles/liberty',
         center: [first.lng - 100, 18], zoom: 1.15, pitch: 0, bearing: 0,
-        interactive: false, attributionControl: false, fadeDuration: 0, maxPitch: 70
+        interactive: false, attributionControl: false, fadeDuration: 0, maxPitch: 70,
+        pixelRatio: IOS ? Math.min(window.devicePixelRatio || 1, 1.5) : (window.devicePixelRatio || 1)
       });
       map.on('style.load', () => {
         try { map.setProjection({ type: 'globe' }); } catch(_){}
         try { map.setSky({ 'sky-color': '#0b1020', 'horizon-color': '#1d2747', 'fog-color': '#0b1020', 'sky-horizon-blend': .5, 'horizon-fog-blend': .5, 'fog-ground-blend': .2, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 1, 7, 0] }); } catch(_){}
       });
+      map.on('style.load', () => { if (IOS){ try { map.setLayoutProperty('building-3d', 'visibility', 'none'); } catch(_){} } });
       map.on('load', () => { mapState = 'ready'; });
+      map.getCanvas().addEventListener('webglcontextlost', ev => { ev.preventDefault(); if (typeof window.__onCtxLost === 'function') window.__onCtxLost(); });
       map.on('error', e => { (window.__mapErrs = window.__mapErrs || []).push(String((e && e.error && e.error.message) || e).slice(0, 120)); });
-      setTimeout(() => { if (mapState === 'loading') mapState = 'failed'; }, 12000);
+      setTimeout(() => { if (mapState === 'loading') mapState = 'failed'; }, IOS ? 8000 : 12000);
     } catch(_){ mapState = 'failed'; }
   }
   function waitMap(ms){
@@ -1067,10 +1073,10 @@ window.__bootReveal = function(){
     const seen = new Set(), list = [];
     CHAIN.forEach(e => { if (e.loc){ const k = e.loc.lat + ',' + e.loc.lng; if (!seen.has(k)){ seen.add(k); list.push([e.loc.lng, e.loc.lat]); } } });
     const t1 = performance.now();
-    for (const ll of list.slice(0, 10)){
-      if (performance.now() - t1 > 11000) break;
+    for (const ll of list.slice(0, IOS ? 3 : 10)){
+      if (performance.now() - t1 > (IOS ? 5000 : 11000)) break;
       map.jumpTo({ center: ll, zoom: Z_ST - 0.5, pitch: PITCH, bearing: -14 });
-      await waitIdle(2200);
+      await waitIdle(IOS ? 1600 : 2200);
     }
   }
 
@@ -1081,7 +1087,7 @@ window.__bootReveal = function(){
     $('count').textContent = '';
     if (mapState === 'idle') initMap();
     MAP = false;
-    if (mapState === 'loading') { $('prep').style.opacity = 1; show('s-cuenta'); await waitMap(9000); if (play.run !== myRun) return; }
+    if (mapState === 'loading') { $('prep').style.opacity = 1; show('s-cuenta'); await waitMap(IOS ? 7000 : 9000); if (play.run !== myRun) return; }
     MAP = mapState === 'ready';
     build(); sizeCanvases();
     cues = makeCues();
@@ -1149,6 +1155,7 @@ window.__bootReveal = function(){
   window.addEventListener('pointerdown', () => { if (!unlocked) unlock(); }, { once: true });
   chipLabel();
 
+  window.__onCtxLost = () => { if (running && MAP){ mapState = 'failed'; try { map.remove(); } catch(_){} map = null; play(); } };
   /* ---------- pruebas: historial y mapa ---------- */
   const PR = CHAIN.filter(e => e.media && e.media.some(m => m && m.url)).map(e => ({ e, items: e.media.filter(m => m && m.url) }));
   const LBL = [];
