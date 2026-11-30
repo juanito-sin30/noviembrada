@@ -792,7 +792,7 @@ function openReveal(force) {
     const onMsg = (ev) => {
       if (ev.origin !== location.origin || ev.source !== fr.contentWindow || !ev.data) return;
       const t = ev.data.type;
-      if (t === 'rev:listo') { clearTimeout(guard); fr.contentWindow.postMessage({ type: 'rev:datos', final: JSON.parse(JSON.stringify(S.final)) }, location.origin); }
+      if (t === 'rev:listo') { clearTimeout(guard); (async () => { let copy = JSON.parse(JSON.stringify(S.final)); try { const c2 = JSON.parse(JSON.stringify(S.final)); const ms = c2.chain.flatMap(e => e.media || []); ms.forEach(m => { delete m.url; }); await signAll(ms); if (ms.every(m => m.url)) copy = c2; } catch (_) { } try { fr.contentWindow.postMessage({ type: 'rev:datos', final: copy }, location.origin); } catch (_) { } })(); }
       else if (t === 'rev:cerrar' || t === 'rev:error') finish(false);
       else if (t === 'rev:informe') finish(true);
     };

@@ -98,7 +98,40 @@ button{font:inherit;color:inherit;cursor:pointer}
 #skip{right:128px}
 .hint{position:absolute;bottom:8px;left:0;right:0;z-index:12;text-align:center;font-size:11.5px;color:var(--gold-lt);opacity:.7;pointer-events:none}
 
-@media (prefers-reduced-motion: reduce){
+[hidden]{display:none!important}
+#pr{position:absolute;inset:0;z-index:30;background:var(--night);display:flex;flex-direction:column;cursor:default}
+.prtop{display:flex;align-items:center;gap:8px;padding:calc(12px + env(safe-area-inset-top,0px)) 12px 10px}
+.prtop .prt{font-family:var(--serif);font-weight:700;font-size:19px;flex:1}
+.prtabs{display:flex;gap:6px}
+.prtabs button,.prback{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(224,207,168,.5);background:transparent;font-size:13px;font-weight:600;color:var(--gold-lt)}
+.prtabs button[aria-pressed="true"]{background:var(--paper);color:var(--seal);border-color:var(--paper)}
+#pr-hist{flex:1;overflow-y:auto;padding:4px 14px 30px}
+.prc{border:1px solid rgba(224,207,168,.3);border-radius:12px;padding:12px;margin-top:10px;background:rgba(255,255,255,.03)}
+.prh2{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
+.prh2 b{font-size:15px}
+.prh2 span{font-size:12px;color:var(--gold-lt)}
+.thg{display:flex;flex-wrap:wrap;gap:8px}
+.th{position:relative;width:96px;height:96px;border-radius:10px;overflow:hidden;border:1px solid rgba(224,207,168,.4);background:#000;padding:0}
+.th img,.th video{width:100%;height:100%;object-fit:cover;display:block}
+.th .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff;background:rgba(0,0,0,.3)}
+#pr-mapwrap{position:relative;flex:1}
+#pr-map{position:absolute;inset:0}
+#pr-map .maplibregl-canvas{filter:brightness(.62) saturate(.8) sepia(.28) contrast(1.08)}
+.prnote{padding:16px;font-size:14px;color:var(--gold-lt)}
+#pr-note{position:absolute;left:12px;right:12px;top:8px;font-size:12px;color:var(--gold-lt);z-index:2;pointer-events:none;text-shadow:0 1px 4px #000}
+.pin{width:36px;height:36px;border-radius:50%;border:2px solid var(--paper);background:var(--seal);color:var(--paper);font-weight:700;font-size:15px;box-shadow:0 2px 10px rgba(0,0,0,.6);padding:0}
+#pr-sheet{position:absolute;left:0;right:0;bottom:0;max-height:58%;overflow-y:auto;background:rgba(24,19,15,.97);border-top:1px solid rgba(224,207,168,.4);border-radius:16px 16px 0 0;padding:12px 14px 22px;transform:translateY(105%);transition:transform .3s;z-index:3}
+#pr-sheet.on{transform:none}
+#pr-sheet .sht{display:flex;justify-content:space-between;align-items:center;font-family:var(--serif);font-weight:700;font-size:17px}
+#pr-sheet .sht button{border:0;background:none;color:var(--gold-lt);font-size:22px;padding:0 6px}
+#lb{position:absolute;inset:0;z-index:40;background:rgba(0,0,0,.95);display:flex;flex-direction:column;align-items:center;justify-content:center}
+#lb-body{flex:1;width:100%;display:flex;align-items:center;justify-content:center;min-height:0}
+#lb-body img,#lb-body video{max-width:100%;max-height:100%;object-fit:contain}
+#lb-cap{padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px));font-size:13px;color:var(--gold-lt);text-align:center}
+.lbb{position:absolute;top:50%;width:44px;height:64px;transform:translateY(-50%);border:0;background:rgba(0,0,0,.35);color:#fff;font-size:30px}
+#lb-p{left:0;border-radius:0 12px 12px 0}
+#lb-n{right:0;border-radius:12px 0 0 12px}
+#lb-x{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.4);color:#fff;font-size:22px;z-index:2}@media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
 </style>
@@ -152,6 +185,7 @@ button{font:inherit;color:inherit;cursor:pointer}
       <div class="actions rev" id="actions">
         <button class="btn" id="b-replay">Repetir</button>
         <button class="btn" id="b-close">Cerrar</button>
+        <button class="btn" id="b-pr" style="display:none">Ver pruebas</button>
         <button class="btn solid" id="b-inf">Ver informe</button>
       </div>
     </section>
@@ -171,6 +205,13 @@ button{font:inherit;color:inherit;cursor:pointer}
   </div>
   <div class="vig" id="vig"></div>
   <div class="flash" id="flash"></div>
+  <div id="pr" hidden>
+    <div class="prtop"><button class="prback" id="pr-back" type="button">← Volver</button><div class="prt">Pruebas</div>
+      <div class="prtabs"><button id="pr-t1" type="button" aria-pressed="true">Historial</button><button id="pr-t2" type="button" aria-pressed="false">Mapa</button></div></div>
+    <div id="pr-hist"></div>
+    <div id="pr-mapwrap" hidden><div id="pr-map"></div><div id="pr-note"></div><div id="pr-sheet"></div></div>
+  </div>
+  <div id="lb" hidden><button id="lb-x" type="button" aria-label="Cerrar">×</button><button class="lbb" id="lb-p" type="button" aria-label="Anterior">‹</button><div id="lb-body"></div><button class="lbb" id="lb-n" type="button" aria-label="Siguiente">›</button><div id="lb-cap"></div></div>
   <button class="chip" id="xclose" style="left:12px">Cerrar</button>
   <button class="chip" id="skip">Saltar al final</button>
   <button class="chip" id="snd">Activar sonido</button>
@@ -1108,6 +1149,101 @@ window.__bootReveal = function(){
   window.addEventListener('pointerdown', () => { if (!unlocked) unlock(); }, { once: true });
   chipLabel();
 
+  /* ---------- pruebas: historial y mapa ---------- */
+  const PR = CHAIN.filter(e => e.media && e.media.some(m => m && m.url)).map(e => ({ e, items: e.media.filter(m => m && m.url) }));
+  const LBL = [];
+  PR.forEach(x => x.items.forEach(m => {
+    LBL.push({ url: m.url, kind: m.kind, cap: (x.e.from || 'Sorteo') + ' → ' + x.e.to + ' · ' + fmtDay(x.e.at) + ' ' + fmtTime(x.e.at) + (x.e.place ? ' · ' + x.e.place : '') });
+    m.__i = LBL.length - 1;
+  }));
+  function thumbBtn(m){
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'th';
+    if (m.kind === 'video'){
+      const v = document.createElement('video'); v.src = m.url + '#t=0.1'; v.muted = true; v.preload = 'metadata'; v.playsInline = true; b.appendChild(v);
+      const p = document.createElement('span'); p.className = 'play'; p.textContent = '▶'; b.appendChild(p);
+    } else {
+      const im = document.createElement('img'); im.loading = 'lazy'; im.alt = 'Prueba'; im.src = m.url; b.appendChild(im);
+    }
+    b.addEventListener('click', ev => { ev.stopPropagation(); openLb(m.__i); });
+    return b;
+  }
+  function prCard(x){
+    const d = document.createElement('div'); d.className = 'prc';
+    const h = document.createElement('div'); h.className = 'prh2';
+    const b = document.createElement('b'); b.textContent = (x.e.from || 'Sorteo') + ' → ' + x.e.to;
+    const s = document.createElement('span'); s.textContent = fmtDay(x.e.at) + ' · ' + fmtTime(x.e.at) + (x.e.place ? ' · ' + x.e.place : '');
+    h.appendChild(b); h.appendChild(s); d.appendChild(h);
+    const g = document.createElement('div'); g.className = 'thg'; x.items.forEach(m => g.appendChild(thumbBtn(m))); d.appendChild(g);
+    return d;
+  }
+  let lbI = -1;
+  function openLb(i){
+    if (i < 0 || i >= LBL.length) return;
+    lbI = i; const it = LBL[i], body = $('lb-body'); body.replaceChildren();
+    let node;
+    if (it.kind === 'video'){ node = document.createElement('video'); node.src = it.url; node.controls = true; node.playsInline = true; node.autoplay = true; }
+    else { node = document.createElement('img'); node.src = it.url; node.alt = 'Prueba'; }
+    body.appendChild(node);
+    $('lb-cap').textContent = it.cap + '  (' + (i + 1) + '/' + LBL.length + ')';
+    $('lb-p').style.visibility = i > 0 ? 'visible' : 'hidden';
+    $('lb-n').style.visibility = i < LBL.length - 1 ? 'visible' : 'hidden';
+    $('lb').hidden = false;
+  }
+  function closeLb(){ $('lb').hidden = true; $('lb-body').replaceChildren(); lbI = -1; }
+  let prMap = null;
+  function openSheet(g){
+    const sh = $('pr-sheet'); sh.replaceChildren();
+    const t = document.createElement('div'); t.className = 'sht';
+    const tt = document.createElement('span'); tt.textContent = g.loc.label || 'Parada';
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Cerrar');
+    x.addEventListener('click', ev => { ev.stopPropagation(); sh.classList.remove('on'); });
+    t.appendChild(tt); t.appendChild(x); sh.appendChild(t);
+    g.list.forEach(xx => sh.appendChild(prCard(xx)));
+    sh.scrollTop = 0; sh.classList.add('on');
+  }
+  function showMapTab(){
+    $('pr-hist').hidden = true; $('pr-mapwrap').hidden = false;
+    if (prMap){ prMap.resize(); return; }
+    if (!window.maplibregl || !webglOk()){ $('pr-mapwrap').innerHTML = '<p class="prnote">El mapa no está disponible en este móvil. Mira las pruebas en el historial.</p>'; return; }
+    const groups = {};
+    PR.forEach(x => { if (!x.e.loc) return; const k = x.e.loc.lat + ',' + x.e.loc.lng; (groups[k] = groups[k] || { loc: x.e.loc, list: [] }).list.push(x); });
+    const gs = Object.keys(groups).map(k => groups[k]);
+    prMap = new maplibregl.Map({ container: 'pr-map', style: 'https://tiles.openfreemap.org/styles/liberty', center: [2.17, 41.39], zoom: 3, attributionControl: false, fadeDuration: 0, dragRotate: false, pitchWithRotate: false });
+    prMap.on('load', () => {
+      gs.forEach(g => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'pin';
+        b.textContent = String(g.list.reduce((a, x) => a + x.items.length, 0));
+        b.addEventListener('click', ev => { ev.stopPropagation(); openSheet(g); });
+        new maplibregl.Marker({ element: b }).setLngLat([g.loc.lng, g.loc.lat]).addTo(prMap);
+      });
+      if (gs.length){
+        const bb = new maplibregl.LngLatBounds(); gs.forEach(g => bb.extend([g.loc.lng, g.loc.lat]));
+        prMap.fitBounds(bb, { padding: { top: 90, bottom: 120, left: 50, right: 50 }, maxZoom: 14, duration: 0 });
+      }
+    });
+    prMap.on('click', () => $('pr-sheet').classList.remove('on'));
+    const sin = PR.filter(x => !x.e.loc).reduce((a, x) => a + x.items.length, 0);
+    $('pr-note').textContent = sin ? sin + ' prueba(s) sin ubicación: solo en el historial.' : '';
+  }
+  function prTab(n){
+    $('pr-t1').setAttribute('aria-pressed', String(n === 1)); $('pr-t2').setAttribute('aria-pressed', String(n === 2));
+    if (n === 1){ $('pr-hist').hidden = false; $('pr-mapwrap').hidden = true; } else showMapTab();
+  }
+  if (PR.length){
+    $('b-pr').style.display = '';
+    const hist = $('pr-hist'); PR.forEach(x => hist.appendChild(prCard(x)));
+    if (!PR.some(x => x.e.loc)) $('pr-t2').style.display = 'none';
+    $('b-pr').addEventListener('click', e => { e.stopPropagation(); $('pr').hidden = false; prTab(1); });
+    $('pr-back').addEventListener('click', e => { e.stopPropagation(); $('pr').hidden = true; closeLb(); $('pr-sheet').classList.remove('on'); });
+    $('pr-t1').addEventListener('click', e => { e.stopPropagation(); prTab(1); });
+    $('pr-t2').addEventListener('click', e => { e.stopPropagation(); prTab(2); });
+    $('lb-x').addEventListener('click', e => { e.stopPropagation(); closeLb(); });
+    $('lb-p').addEventListener('click', e => { e.stopPropagation(); openLb(lbI - 1); });
+    $('lb-n').addEventListener('click', e => { e.stopPropagation(); openLb(lbI + 1); });
+    let sx0 = null;
+    $('lb').addEventListener('touchstart', e => { sx0 = e.touches[0].clientX; }, { passive: true });
+    $('lb').addEventListener('touchend', e => { if (sx0 === null) return; const dx = e.changedTouches[0].clientX - sx0; sx0 = null; if (Math.abs(dx) > 60 && !(e.target && e.target.closest && e.target.closest('video'))) openLb(lbI + (dx < 0 ? 1 : -1)); }, { passive: true });
+  }
   const q = params.get('t');
   const testT = q !== null ? Number(q) : null;
   function onResize(){
@@ -1154,7 +1290,7 @@ window.__bootReveal = function(){
     var items = (final.chain || []).slice().sort(function(a, b){ return (Date.parse(a.touched_at) - Date.parse(b.touched_at)) || (a.id - b.id); });
     var chain = items.map(function(e){
       var p = places[String(e.id)] || null;
-      var o = { at: Date.parse(e.touched_at), from: e.from || null, to: e.to, place: (p && p.label) || e.place || '', tag: (e.media && e.media.length) ? 'Con prueba' : '', id: e.id };
+      var o = { at: Date.parse(e.touched_at), from: e.from || null, to: e.to, place: (p && p.label) || e.place || '', tag: (e.media && e.media.length) ? 'Con prueba' : '', id: e.id, media: (e.media || []).map(function(m){ return { kind: m.kind, url: m.url }; }) };
       if (p && typeof p.lat === 'number' && typeof p.lng === 'number') o.loc = { lat: p.lat, lng: p.lng, label: p.label || '', approx: !!p.approx };
       if (p && p.veh) o.veh = p.veh;
       if (p && p.chapter) o.chapter = p.chapter;
@@ -1171,16 +1307,17 @@ window.__bootReveal = function(){
     } catch (err) { try { console.error(err); } catch(_){} up('error'); }
   }
   // datos de ejemplo (sin nombres reales) para probar en móviles: reveal.html?demo=1
+  function ph(n, c){ return 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480"><rect width="640" height="480" fill="' + c + '"/><text x="320" y="250" font-size="48" fill="#F2EADB" text-anchor="middle" font-family="Georgia,serif">Prueba ' + n + '</text></svg>'); }
   var DEMO_F = { loser: 'Eva', provisional: false, edition: 1, chain: [
     { id: 1, from: null, to: 'Ana', touched_at: '2026-11-01T00:00:00+01:00', place: 'Sorteo', status: 'confirmed', counts: true, media: [] },
-    { id: 2, from: 'Ana', to: 'Biel', touched_at: '2026-11-03T21:10:00+01:00', place: 'Bar', status: 'confirmed', counts: true, media: [1] },
+    { id: 2, from: 'Ana', to: 'Biel', touched_at: '2026-11-03T21:10:00+01:00', place: 'Bar', status: 'confirmed', counts: true, media: [{ kind: 'photo', url: ph(1, '#8B1D1D') }, { kind: 'photo', url: ph(2, '#5E4A2A') }] },
     { id: 3, from: 'Biel', to: 'Carla', touched_at: '2026-11-03T21:12:00+01:00', place: 'Bar', status: 'confirmed', counts: true, media: [] },
     { id: 4, from: 'Carla', to: 'Dani', touched_at: '2026-11-05T08:42:00+01:00', place: 'Coche', status: 'confirmed', counts: true, media: [] },
     { id: 5, from: 'Dani', to: 'Ana', touched_at: '2026-11-05T09:10:00+01:00', place: 'Coche', status: 'confirmed', counts: true, media: [] },
-    { id: 6, from: 'Ana', to: 'Biel', touched_at: '2026-11-08T13:05:00+01:00', place: 'Venecia', status: 'confirmed', counts: true, media: [1] },
+    { id: 6, from: 'Ana', to: 'Biel', touched_at: '2026-11-08T13:05:00+01:00', place: 'Venecia', status: 'confirmed', counts: true, media: [{ kind: 'photo', url: ph(1, '#8B1D1D') }, { kind: 'photo', url: ph(2, '#5E4A2A') }] },
     { id: 7, from: 'Biel', to: 'Carla', touched_at: '2026-11-08T23:40:00+01:00', place: 'Taxi', status: 'confirmed', counts: true, media: [] },
     { id: 8, from: 'Carla', to: 'Dani', touched_at: '2026-11-12T16:31:00+01:00', place: 'Uni', status: 'confirmed', counts: true, media: [] },
-    { id: 9, from: 'Dani', to: 'Eva', touched_at: '2026-11-12T16:40:00+01:00', place: 'Uni', status: 'confirmed', counts: true, media: [1] }
+    { id: 9, from: 'Dani', to: 'Eva', touched_at: '2026-11-12T16:40:00+01:00', place: 'Uni', status: 'confirmed', counts: true, media: [{ kind: 'photo', url: ph(1, '#8B1D1D') }, { kind: 'photo', url: ph(2, '#5E4A2A') }] }
   ] };
   var DEMO_P = {
     '1': { lat: 41.4036, lng: 2.1560, label: 'Gràcia', approx: true, chapter: { d: '1 nov', t: 'El principio' } },
