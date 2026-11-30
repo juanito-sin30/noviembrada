@@ -771,6 +771,46 @@ function hold(el, ms, done) {
 }
 
 /* ---------- datos ---------- */
+/* ---------- revelación animada (página aparte en un iframe) ---------- */
+let revFrame = null;
+function revSeenKey() { return 'rev-visto-' + (S.final ? S.final.edition : '0'); }
+function openReveal(force) {
+  try {
+    if (revFrame || !S.final || !S.final.chain || !S.final.chain.length) return false;
+    const fr = document.createElement('iframe');
+    fr.src = 'reveal.html';
+    fr.title = 'Revelación';
+    fr.setAttribute('allow', 'autoplay; fullscreen');
+    fr.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#1F1A15';
+    let guard = 0;
+    const finish = (goInforme) => {
+      window.removeEventListener('message', onMsg);
+      clearTimeout(guard); fr.remove(); revFrame = null;
+      try { localStorage.setItem(revSeenKey(), '1'); } catch (_) { }
+      if (goInforme) { S.repFrom = 'estado'; S.repFilter = ''; S.repOpen = new Set(); go('informe'); }
+    };
+    const onMsg = (ev) => {
+      if (ev.origin !== location.origin || ev.source !== fr.contentWindow || !ev.data) return;
+      const t = ev.data.type;
+      if (t === 'rev:listo') { clearTimeout(guard); fr.contentWindow.postMessage({ type: 'rev:datos', final: JSON.parse(JSON.stringify(S.final)) }, location.origin); }
+      else if (t === 'rev:cerrar' || t === 'rev:error') finish(false);
+      else if (t === 'rev:informe') finish(true);
+    };
+    window.addEventListener('message', onMsg);
+    guard = setTimeout(() => finish(false), 20000); // si la página no responde, se quita y se queda la pantalla final de siempre
+    document.body.appendChild(fr);
+    revFrame = fr;
+    return true;
+  } catch (_) { revFrame = null; return false; }
+}
+function maybeAutoReveal() {
+  try {
+    if (revFrame || !S.final || !finished()) return;
+    if (localStorage.getItem(revSeenKey())) return;
+    openReveal(false);
+  } catch (_) { }
+}
+
 let lastSig = '';
 async function refresh(initial) {
   const { data: { session } } = await sb.auth.getSession();
@@ -790,6 +830,7 @@ async function refresh(initial) {
     const target = me.finished ? me.edition : (!started() && me.last_edition ? me.last_edition : null);
     if (!target) S.final = null;
     else if (!S.final || S.final.edition !== target || S.final.provisional) { try { S.final = await rpc('edition_report', { p_edition: target }); await signAll(S.final.chain.flatMap(e => e.media)); } catch (_) { } }
+ if (S.final && finished()) maybeAutoReveal();
   }
   const sig = JSON.stringify([me.player, me.holds, me.notice && me.notice.touch_id, me.open_votes, me.draw_done, me.finished, me.start_at, me.end_at, me.edition, me.last_edition]);
   const changed = sig !== lastSig; lastSig = sig;
@@ -1042,7 +1083,7 @@ app.addEventListener('click', async e => {
       case 'open-hist': { const r = await rpc('edition_report', { p_edition: +b.dataset.e }); await signAll(r.chain.flatMap(e => e.media)); S.rep = r; S.repFrom = 'jugadores'; S.repFilter = ''; S.repOpen = new Set(); go('informe'); break; }
       case 'rep-filter': S.repFilter = b.dataset.n; render(); break;
       case 'rep-toggle': { const id = +b.dataset.id; S.repOpen.has(id) ? S.repOpen.delete(id) : S.repOpen.add(id); render(); break; }
-      case 'replay': S.replayKey++; render(); app.querySelector('.main').scrollTop = 0; break;
+      case 'replay': if (!openReveal(true)) { S.replayKey++; render(); app.querySelector('.main').scrollTop = 0; } break;
       case 'logout': await sb.auth.signOut(); S.me = null; S.session = null; S.final = null; lastSig = ''; go('entrar'); break;
       case 'ask-leave': S.sheet = 'leave'; render(); break;
       case 'leave-confirm': { S.sheet = false; const r = await rpc('leave_game'); await refresh(); go('espera'); toast(r.auto_loser ? 'Has salido. Eres el Perdedor del Año.' : 'Has salido del juego.'); break; }
