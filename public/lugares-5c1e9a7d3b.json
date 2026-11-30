@@ -1,0 +1,212 @@
+{
+    "5":  {
+              "label":  "Casa de Taga",
+              "chapter":  {
+                              "d":  "1 nov",
+                              "t":  "Gràcia"
+                          }
+          },
+    "6":  {
+              "lat":  41.4019,
+              "lng":  2.1575,
+              "label":  "Casa de Taga",
+              "approx":  true
+          },
+    "7":  {
+              "lat":  41.403,
+              "lng":  2.16,
+              "label":  "En el coche",
+              "approx":  true,
+              "veh":  "car-red",
+              "chapter":  {
+                              "d":  "1 nov",
+                              "t":  "Rumbo a Sant Gregori"
+                          }
+          },
+    "8":  {
+              "lat":  41.41363,
+              "lng":  2.16659,
+              "label":  "En el coche",
+              "approx":  true,
+              "veh":  "car-red"
+          },
+    "9":  {
+              "lat":  41.43844,
+              "lng":  2.18195,
+              "label":  "En el coche",
+              "approx":  true,
+              "veh":  "car-red"
+          },
+    "10":  {
+               "lat":  41.95431,
+               "lng":  2.73846,
+               "label":  "En el coche",
+               "approx":  true,
+               "veh":  "car-red"
+           },
+    "11":  {
+               "lat":  41.98733,
+               "lng":  2.7547,
+               "label":  "Llegando a Sant Gregori",
+               "approx":  true,
+               "veh":  "car-red"
+           },
+    "12":  {
+               "lat":  41.99103,
+               "lng":  2.75648,
+               "label":  "Sant Gregori",
+               "approx":  true,
+               "veh":  "car-red",
+               "chapter":  {
+                               "d":  "2 nov",
+                               "t":  "Sant Gregori"
+                           }
+           },
+    "13":  {
+               "lat":  41.387,
+               "lng":  2.17,
+               "label":  "Una plaza de Barcelona",
+               "approx":  true,
+               "veh":  "car-red",
+               "chapter":  {
+                               "d":  "2 nov",
+                               "t":  "De vuelta a Barcelona"
+                           }
+           },
+    "14":  {
+               "lat":  41.38428,
+               "lng":  2.11611,
+               "label":  "ETSEIB",
+               "approx":  false,
+               "chapter":  {
+                               "d":  "4 nov",
+                               "t":  "La uni"
+                           }
+           },
+    "15":  {
+               "lat":  41.38428,
+               "lng":  2.11611,
+               "label":  "ETSEIB",
+               "approx":  false
+           },
+    "16":  {
+               "lat":  41.38428,
+               "lng":  2.11611,
+               "label":  "ETSEIB",
+               "approx":  false
+           },
+    "17":  {
+               "lat":  41.38428,
+               "lng":  2.11611,
+               "label":  "ETSEIB",
+               "approx":  false
+           },
+    "18":  {
+               "lat":  45.4365,
+               "lng":  12.333,
+               "label":  "Venecia",
+               "approx":  true,
+               "veh":  "plane",
+               "chapter":  {
+                               "d":  "14 nov",
+                               "t":  "Venecia"
+                           }
+           },
+    "19":  {
+               "lat":  45.4385,
+               "lng":  12.3298,
+               "label":  "Venecia",
+               "approx":  true
+           },
+    "20":  {
+               "lat":  45.4348,
+               "lng":  12.3395,
+               "label":  "Venecia",
+               "approx":  true
+           },
+    "21":  {
+               "lat":  45.4915,
+               "lng":  12.2385,
+               "label":  "Mestre, el Airbnb",
+               "approx":  true
+           },
+    "22":  {
+               "lat":  45.49222,
+               "lng":  12.24474,
+               "label":  "En el taxi",
+               "approx":  true,
+               "veh":  "taxi",
+               "chapter":  {
+                               "d":  "15 nov",
+                               "t":  "Del Airbnb al aeropuerto"
+                           }
+           },
+    "23":  {
+               "lat":  45.49415,
+               "lng":  12.2614,
+               "label":  "En el taxi",
+               "approx":  true,
+               "veh":  "taxi"
+           },
+    "24":  {
+               "lat":  45.49632,
+               "lng":  12.28013,
+               "label":  "En el taxi",
+               "approx":  true,
+               "veh":  "taxi"
+           },
+    "25":  {
+               "lat":  41.38428,
+               "lng":  2.11611,
+               "label":  "ETSEIB",
+               "approx":  false,
+               "veh":  "plane",
+               "chapter":  {
+                               "d":  "20 nov",
+                               "t":  "Vuelta a Barcelona y fiesta"
+                           }
+           },
+    "26":  {
+               "lat":  41.38452,
+               "lng":  2.1166,
+               "label":  "Plaça de l\u0027Enginy",
+               "approx":  true
+           },
+    "27":  {
+               "lat":  41.38428,
+               "lng":  2.11611,
+               "label":  "ETSEIB",
+               "approx":  false
+           },
+    "28":  {
+               "lat":  41.38428,
+               "lng":  2.11611,
+               "label":  "ETSEIB",
+               "approx":  false
+           },
+    "29":  {
+               "lat":  41.38452,
+               "lng":  2.1166,
+               "label":  "Plaça de l\u0027Enginy",
+               "approx":  true
+           },
+    "30":  {
+               "lat":  41.38452,
+               "lng":  2.1166,
+               "label":  "Plaça de l\u0027Enginy",
+               "approx":  true
+           },
+    "31":  {
+               "lat":  41.38452,
+               "lng":  2.1166,
+               "label":  "Plaça de l\u0027Enginy",
+               "approx":  true
+           },
+    "32":  {
+               "lat":  41.3862,
+               "lng":  2.1198,
+               "label":  "En el coche",
+               "approx":  true,
+               "veh":  "car-black"
+           }
+}
