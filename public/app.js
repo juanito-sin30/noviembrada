@@ -805,7 +805,7 @@ function openReveal(force) {
 }
 function maybeAutoReveal() {
   try {
-    if (revFrame || !S.final || !finished()) return;
+    if (revFrame || !S.final || !(finished() || showLast())) return;
     if (localStorage.getItem(revSeenKey())) return;
     openReveal(false);
   } catch (_) { }
@@ -830,7 +830,7 @@ async function refresh(initial) {
     const target = me.finished ? me.edition : (!started() && me.last_edition ? me.last_edition : null);
     if (!target) S.final = null;
     else if (!S.final || S.final.edition !== target || S.final.provisional) { try { S.final = await rpc('edition_report', { p_edition: target }); await signAll(S.final.chain.flatMap(e => e.media)); } catch (_) { } }
- if (S.final && finished()) maybeAutoReveal();
+ if (S.final && (finished() || showLast())) maybeAutoReveal();
   }
   const sig = JSON.stringify([me.player, me.holds, me.notice && me.notice.touch_id, me.open_votes, me.draw_done, me.finished, me.start_at, me.end_at, me.edition, me.last_edition]);
   const changed = sig !== lastSig; lastSig = sig;
