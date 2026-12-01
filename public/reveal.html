@@ -38,7 +38,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #map{position:absolute;inset:0;z-index:2;opacity:0;transition:opacity .8s ease;pointer-events:none;
   background:#04060b radial-gradient(1.2px 1.2px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 78% 12%,#fff 50%,transparent 51%),radial-gradient(1.4px 1.4px at 88% 64%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 22% 82%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 55% 90%,#fff 50%,transparent 51%),radial-gradient(1.2px 1.2px at 40% 8%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 8% 55%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 93% 36%,#fff 50%,transparent 51%)}
 #map.on{opacity:1}
-#map .maplibregl-canvas{filter:brightness(.62) saturate(.8) sepia(.28) contrast(1.08)}
+#map::after{content:"";position:absolute;inset:0;background:rgba(24,16,8,.16);pointer-events:none}
 .attrib{position:absolute;left:8px;bottom:6px;z-index:12;font-size:10px;color:rgba(224,207,168,.65);pointer-events:none;opacity:0;transition:opacity .6s}
 .attrib.on{opacity:1}
 
@@ -117,7 +117,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .th .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff;background:rgba(0,0,0,.3)}
 #pr-mapwrap{position:relative;flex:1}
 #pr-map{position:absolute;inset:0}
-#pr-map .maplibregl-canvas{filter:brightness(.62) saturate(.8) sepia(.28) contrast(1.08)}
+#pr-map::after{content:"";position:absolute;inset:0;background:rgba(24,16,8,.12);pointer-events:none}
 .prnote{padding:16px;font-size:14px;color:var(--gold-lt)}
 #pr-note{position:absolute;left:12px;right:12px;top:8px;font-size:12px;color:var(--gold-lt);z-index:2;pointer-events:none;text-shadow:0 1px 4px #000}
 .pin{width:36px;height:36px;border-radius:50%;border:2px solid var(--paper);background:var(--seal);color:var(--paper);font-weight:700;font-size:15px;box-shadow:0 2px 10px rgba(0,0,0,.6);padding:0}
@@ -215,6 +215,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div id="lb" hidden><button id="lb-x" type="button" aria-label="Cerrar">×</button><button class="lbb" id="lb-p" type="button" aria-label="Anterior">‹</button><div id="lb-body"></div><button class="lbb" id="lb-n" type="button" aria-label="Siguiente">›</button><div id="lb-cap"></div></div>
   <button class="chip" id="xclose" style="left:12px">Cerrar</button>
   <button class="chip" id="skip">Saltar al final</button>
+  <button class="chip" id="nomap" style="left:12px;top:calc(52px + env(safe-area-inset-top,0px))">Sin mapa</button>
   <button class="chip" id="snd">Activar sonido</button>
   <div class="attrib" id="attrib">© OpenStreetMap · OpenFreeMap · MapLibre</div>
   <div class="hint" id="hint">Toca la pantalla para pasar al siguiente capítulo</div>
@@ -305,12 +306,12 @@ window.__bootReveal = function(){
   /* ---------- modo: mapa o caminito esquemático ---------- */
   const hasLocs = CHAIN.some(e => e.loc);
   let MAP = false, map = null, mapState = 'idle';
-  const T_INTRO = 4600;
-  const Z_ST = 15.8, PITCH = 48;
-  const PAD = { top: 70, bottom: 190, left: 0, right: 0 };   // la lista de abajo y los botones de arriba no tapan a la ficha
-
   // iPhone/iPad: menos resolución, sin edificios 3D y precarga corta (el mapa pesa mucho en Safari)
   const IOS = params.get('ios') === '1' || /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const T_INTRO = 4600;
+  const Z_ST = IOS ? 14.6 : 15.6, PITCH = IOS ? 20 : 38;
+  const PAD = { top: 70, bottom: 190, left: 0, right: 0 };   // la lista de abajo y los botones de arriba no tapan a la ficha
+
   function webglOk(){
     try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch(_){ return false; }
   }
@@ -1036,7 +1037,7 @@ window.__bootReveal = function(){
   function beginReveal(){
     revealOn = true;
     hide('s-cuenta'); show('s-perdedor');
-    $('hint').style.display = 'none'; $('skip').style.display = 'none'; $('xclose').style.display = 'none';
+    $('hint').style.display = 'none'; $('skip').style.display = 'none'; $('xclose').style.display = 'none'; $('nomap').style.display = 'none';
     setupReveal();
     measureRing();
   }
@@ -1066,7 +1067,7 @@ window.__bootReveal = function(){
     $('count').classList.remove('tick'); $('card').style.opacity = 0; $('chap').style.opacity = 0;
     cardKey = ''; chapKey = -1;
     landed = 0; cueIdx = 0; revealOn = false; running = false;
-    $('hint').style.display = ''; $('skip').style.display = ''; $('xclose').style.display = '';
+    $('hint').style.display = ''; $('skip').style.display = ''; $('xclose').style.display = ''; $('nomap').style.display = '';
   }
 
   async function warm(){
@@ -1090,6 +1091,7 @@ window.__bootReveal = function(){
     if (mapState === 'loading') { $('prep').style.opacity = 1; show('s-cuenta'); await waitMap(IOS ? 7000 : 9000); if (play.run !== myRun) return; }
     MAP = mapState === 'ready';
     build(); sizeCanvases();
+    $('nomap').style.display = MAP ? '' : 'none';
     cues = makeCues();
     if (reduced){ t0 = performance.now() - (REV0() + R_END + 50); cueIdx = cues.length; raf = requestAnimationFrame(loop); return; }
     show('s-cuenta');
@@ -1143,6 +1145,7 @@ window.__bootReveal = function(){
     try { localStorage.setItem('nov-sound', soundOn ? '1' : '0'); } catch(_){}
     chipLabel();
   });
+  $('nomap').addEventListener('click', e => { e.stopPropagation(); mapState = 'failed'; try { map.remove(); } catch(_){} map = null; play(); });
   $('skip').addEventListener('click', e => { e.stopPropagation(); unlock(); if (running) finish(); });
   stage.addEventListener('click', e => {
     if (e.target.closest('button')) return;
@@ -1269,7 +1272,7 @@ window.__bootReveal = function(){
       await waitMap(12000);
       MAP = mapState === 'ready';
       build(); sizeCanvases();
-      scenes.forEach(hide); show('s-path'); $('hint').style.display = 'none'; $('skip').style.display = 'none'; $('xclose').style.display = 'none';
+      scenes.forEach(hide); show('s-path'); $('hint').style.display = 'none'; $('skip').style.display = 'none'; $('xclose').style.display = 'none'; $('nomap').style.display = 'none';
       if (MAP){ $('map').classList.add('on'); $('map').style.transition = 'none'; $('attrib').classList.add('on'); }
       window.__hops = hops.map(h => [h.kind, Math.round(h.start), Math.round(h.land), h.a.info.to + '>' + h.b.info.to, Math.round(h.dist), h.veh || '-', h.same ? 'mismo' : 'nuevo'].join(','));
       window.__chapters = chapters.map(c => Math.round(c.t) + ':' + c.title);
