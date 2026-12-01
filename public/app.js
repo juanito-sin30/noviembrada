@@ -811,6 +811,62 @@ function maybeAutoReveal() {
   } catch (_) { }
 }
 
+/* ---------- fotos y vídeos en grande (lista de la partida e informe) ---------- */
+(function () {
+  const st = document.createElement('style');
+  st.textContent = '.fproofs .thumb,.ebody .thumb{cursor:zoom-in}.fproofs .thumb video,.ebody .thumb video{pointer-events:none}';
+  document.head.appendChild(st);
+})();
+function openLightbox(list, start) {
+  let k = start;
+  const ov = document.createElement('div');
+  ov.style.cssText = 'position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.95);display:flex;flex-direction:column;align-items:center;justify-content:center';
+  const body = document.createElement('div');
+  body.style.cssText = 'flex:1;width:100%;display:flex;align-items:center;justify-content:center;min-height:0';
+  const cap = document.createElement('div');
+  cap.style.cssText = 'color:#E0CFA8;font-size:13px;padding:10px 16px calc(14px + env(safe-area-inset-bottom,0px))';
+  const btn = (txt, css) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.style.cssText = css; return b; };
+  const side = 'position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;border:0;background:rgba(0,0,0,.4);color:#fff;font-size:30px;';
+  const prev = btn('‹', side + 'left:0'), next = btn('›', side + 'right:0');
+  const x = btn('×', 'position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.45);color:#fff;font-size:24px');
+  const close = () => { ov.remove(); document.removeEventListener('keydown', onKey); };
+  const show = () => {
+    body.replaceChildren();
+    const m = list[k]; let n;
+    if (m.kind === 'video') { n = document.createElement('video'); n.src = m.url; n.controls = true; n.playsInline = true; n.autoplay = true; }
+    else { n = document.createElement('img'); n.src = m.url; n.alt = 'Prueba'; }
+    n.style.cssText = 'max-width:100%;max-height:100%;object-fit:contain';
+    body.appendChild(n);
+    cap.textContent = (k + 1) + ' / ' + list.length;
+    prev.style.visibility = k > 0 ? 'visible' : 'hidden';
+    next.style.visibility = k < list.length - 1 ? 'visible' : 'hidden';
+  };
+  const go2 = d => { const j = k + d; if (j >= 0 && j < list.length) { k = j; show(); } };
+  const onKey = ev => { if (ev.key === 'Escape') close(); else if (ev.key === 'ArrowLeft') go2(-1); else if (ev.key === 'ArrowRight') go2(1); };
+  prev.addEventListener('click', ev => { ev.stopPropagation(); go2(-1); });
+  next.addEventListener('click', ev => { ev.stopPropagation(); go2(1); });
+  x.addEventListener('click', ev => { ev.stopPropagation(); close(); });
+  let sx = null;
+  ov.addEventListener('touchstart', ev => { sx = ev.touches[0].clientX; }, { passive: true });
+  ov.addEventListener('touchend', ev => { if (sx === null) return; const d = ev.changedTouches[0].clientX - sx; sx = null; if (Math.abs(d) > 60 && !(ev.target.closest && ev.target.closest('video'))) go2(d < 0 ? 1 : -1); }, { passive: true });
+  document.addEventListener('keydown', onKey);
+  ov.appendChild(body); ov.appendChild(cap); ov.appendChild(prev); ov.appendChild(next); ov.appendChild(x);
+  document.body.appendChild(ov);
+  show();
+}
+document.addEventListener('click', ev => {
+  try {
+    const th = ev.target.closest && ev.target.closest('.fproofs .thumb, .ebody .thumb');
+    if (!th) return;
+    ev.preventDefault(); ev.stopPropagation();
+    const all = [...th.closest('.thumbs').querySelectorAll('.thumb')];
+    const items = all.map(t => { const v = t.querySelector('video'), im = t.querySelector('img'); return v ? { kind: 'video', url: v.getAttribute('src') } : im ? { kind: 'photo', url: im.getAttribute('src') } : null; });
+    const idx = all.indexOf(th);
+    if (!items[idx]) return;
+    openLightbox(items.filter(Boolean), items.slice(0, idx).filter(Boolean).length);
+  } catch (_) { }
+}, true);
+
 let lastSig = '';
 async function refresh(initial) {
   const { data: { session } } = await sb.auth.getSession();

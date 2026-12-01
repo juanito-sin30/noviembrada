@@ -216,6 +216,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   <button class="chip" id="xclose" style="left:12px">Cerrar</button>
   <button class="chip" id="skip">Saltar al final</button>
   <button class="chip" id="nomap" style="left:12px;top:calc(52px + env(safe-area-inset-top,0px))">Sin mapa</button>
+  <button class="chip" id="withmap" style="left:12px;top:calc(52px + env(safe-area-inset-top,0px));display:none">Probar con mapa</button>
   <button class="chip" id="snd">Activar sonido</button>
   <div class="attrib" id="attrib">© OpenStreetMap · OpenFreeMap · MapLibre</div>
   <div class="hint" id="hint">Toca la pantalla para pasar al siguiente capítulo</div>
@@ -308,6 +309,7 @@ window.__bootReveal = function(){
   let MAP = false, map = null, mapState = 'idle';
   // iPhone/iPad: menos resolución, sin edificios 3D y precarga corta (el mapa pesa mucho en Safari)
   const IOS = params.get('ios') === '1' || /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const wantMap = () => !IOS || params.get('map') === '1' || window.__wantMap === true;
   const T_INTRO = 4600;
   const Z_ST = IOS ? 14.6 : 15.6, PITCH = IOS ? 20 : 38;
   const PAD = { top: 70, bottom: 190, left: 0, right: 0 };   // la lista de abajo y los botones de arriba no tapan a la ficha
@@ -316,7 +318,7 @@ window.__bootReveal = function(){
     try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch(_){ return false; }
   }
   function initMap(){
-    if (params.get('nomap') === '1' || !hasLocs || window.__mlFail || !window.maplibregl || !webglOk()){
+    if (params.get('nomap') === '1' || !wantMap() || !hasLocs || window.__mlFail || !window.maplibregl || !webglOk()){
       window.__why = params.get('nomap') === '1' ? 'nomap' : !hasLocs ? 'sinlugares' : window.__mlFail ? 'cdn' : !window.maplibregl ? 'nolib' : 'sinwebgl';
       mapState = 'failed'; return;
     }
@@ -516,8 +518,8 @@ window.__bootReveal = function(){
         } else if (h.kind === 'out'){ h.dur = 1000; h.dwell = 1100; h.lift = 44; }
         else { h.dur = 800; h.dwell = 400; h.lift = 34; }
       } else if (h.kind === 'live'){
-        h.dur = h.last ? 1900 : Math.max(520, 1000 * Math.pow(0.86, liveHops));
-        h.dwell = h.last ? 1500 : Math.max(300, 650 * Math.pow(0.88, liveHops));
+        h.dur = h.last ? 2200 : Math.max(800, 1100 * Math.pow(0.95, liveHops));
+        h.dwell = h.last ? 1600 : Math.max(520, 700 * Math.pow(0.96, liveHops));
         h.lift = h.last ? 96 : 54;
         liveHops++;
       } else if (h.kind === 'out'){ h.dur = 700; h.dwell = 1000; h.lift = 40; }
@@ -1037,7 +1039,7 @@ window.__bootReveal = function(){
   function beginReveal(){
     revealOn = true;
     hide('s-cuenta'); show('s-perdedor');
-    $('hint').style.display = 'none'; $('skip').style.display = 'none'; $('xclose').style.display = 'none'; $('nomap').style.display = 'none';
+    $('hint').style.display = 'none'; $('skip').style.display = 'none'; $('xclose').style.display = 'none'; $('nomap').style.display = 'none'; $('withmap').style.display = 'none';
     setupReveal();
     measureRing();
   }
@@ -1092,6 +1094,7 @@ window.__bootReveal = function(){
     MAP = mapState === 'ready';
     build(); sizeCanvases();
     $('nomap').style.display = MAP ? '' : 'none';
+    $('withmap').style.display = (!MAP && IOS && hasLocs && !window.__wantMap) ? '' : 'none';
     cues = makeCues();
     if (reduced){ t0 = performance.now() - (REV0() + R_END + 50); cueIdx = cues.length; raf = requestAnimationFrame(loop); return; }
     show('s-cuenta');
@@ -1145,6 +1148,7 @@ window.__bootReveal = function(){
     try { localStorage.setItem('nov-sound', soundOn ? '1' : '0'); } catch(_){}
     chipLabel();
   });
+  $('withmap').addEventListener('click', e => { e.stopPropagation(); window.__wantMap = true; mapState = 'idle'; play(); });
   $('nomap').addEventListener('click', e => { e.stopPropagation(); mapState = 'failed'; try { map.remove(); } catch(_){} map = null; play(); });
   $('skip').addEventListener('click', e => { e.stopPropagation(); unlock(); if (running) finish(); });
   stage.addEventListener('click', e => {
@@ -1272,7 +1276,7 @@ window.__bootReveal = function(){
       await waitMap(12000);
       MAP = mapState === 'ready';
       build(); sizeCanvases();
-      scenes.forEach(hide); show('s-path'); $('hint').style.display = 'none'; $('skip').style.display = 'none'; $('xclose').style.display = 'none'; $('nomap').style.display = 'none';
+      scenes.forEach(hide); show('s-path'); $('hint').style.display = 'none'; $('skip').style.display = 'none'; $('xclose').style.display = 'none'; $('nomap').style.display = 'none'; $('withmap').style.display = 'none';
       if (MAP){ $('map').classList.add('on'); $('map').style.transition = 'none'; $('attrib').classList.add('on'); }
       window.__hops = hops.map(h => [h.kind, Math.round(h.start), Math.round(h.land), h.a.info.to + '>' + h.b.info.to, Math.round(h.dist), h.veh || '-', h.same ? 'mismo' : 'nuevo'].join(','));
       window.__chapters = chapters.map(c => Math.round(c.t) + ':' + c.title);
