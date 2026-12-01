@@ -537,7 +537,7 @@ function vFinal() {
   const f = S.final;
   if (!f) return { html: `${header()}<main class="main"><section class="screen center pad"><div class="loading">…</div></section></main>${nav()}` };
   const chain = f.chain.filter(e => e.counts), loser = f.loser;
-  const rows = chain.map((e, i) => `<li class="rise" style="animation-delay:${3.6 + i * .22}s"><span class="when">${fmtDay(ts(e.touched_at))} · ${fmtTime(ts(e.touched_at))}</span><span class="who">${e.from ? esc(e.from) : 'Sorteo'} <span class="arrow">→</span> <strong style="font-weight:600">${esc(e.to)}</strong></span>${e.media.length ? `<span class="tag">${e.media.some(m => m.kind === 'video') ? 'Vídeo' : 'Foto'}</span>` : ''}</li>`).join('');
+  const rows = chain.map((e, i) => `<li class="rise" style="animation-delay:${3.6 + i * .22}s${e.media.length ? ';cursor:pointer' : ''}"${e.media.length ? ` data-act="final-open" data-id="${e.id}"` : ''}><span class="when">${fmtDay(ts(e.touched_at))} · ${fmtTime(ts(e.touched_at))}</span><span class="who">${e.from ? esc(e.from) : 'Sorteo'} <span class="arrow">→</span> <strong style="font-weight:600">${esc(e.to)}</strong></span>${e.media.length ? `<span class="tag">${e.media.some(m => m.kind === 'video') ? 'Vídeo' : 'Foto'} ▾</span>` : ''}</li>`).join('');
   const base = 3.6 + chain.length * .22;
   return { html: `${header()}<main class="main"><section class="screen pad" data-key="${S.replayKey}">
     <div style="text-align:center">
@@ -1032,7 +1032,7 @@ const serverOffsetMs = () => Math.round(skew / 1000) * 1000;
 app.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b) return;
   const a = b.dataset.act;
-  const slow = !['eye', 'tab', 'ago', 'chk', 'close-sheet', 'hide', 'rep-filter', 'rep-toggle'].includes(a) && !a.startsWith('tab-');
+  const slow = !['eye', 'tab', 'ago', 'chk', 'close-sheet', 'hide', 'rep-filter', 'rep-toggle', 'final-open'].includes(a) && !a.startsWith('tab-');
   if (slow) b.classList.add('spin');
   try {
     switch (a) {
@@ -1078,6 +1078,7 @@ app.addEventListener('click', async e => {
       case 'avisos':
         try { await enablePush(); toast('Avisos activados en este móvil.'); } catch (err) { toast(err.message || errMsg(err)); }
         render(); break;
+      case 'final-open': { if (e.target.closest('.fproofs')) break; const li = b.closest('li'); if (!li) break; const ex = li.querySelector('.fproofs'); if (ex) { ex.remove(); break; } const en = S.final && S.final.chain.find(x => x.id === +b.dataset.id); if (!en) break; li.style.flexWrap = 'wrap'; li.insertAdjacentHTML('beforeend', `<div class="fproofs" style="flex-basis:100%;margin-top:8px">${thumbs(en.media)}</div>`); break; }
       case 'go-informe': S.repFrom = 'estado'; S.repFilter = ''; S.repOpen = new Set(); go('informe'); break;
       case 'tab-jugadores': await loadPlayers(); go('jugadores'); break;
       case 'open-hist': { const r = await rpc('edition_report', { p_edition: +b.dataset.e }); await signAll(r.chain.flatMap(e => e.media)); S.rep = r; S.repFrom = 'jugadores'; S.repFilter = ''; S.repOpen = new Set(); go('informe'); break; }
