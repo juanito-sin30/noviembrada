@@ -546,7 +546,8 @@ function vFinal() {
       <p class="rise small sp-12" style="font-size:14px;animation-delay:3.1s">Tenía «La llevas» a las 23:59:59 del 30 de noviembre.${f.provisional ? ' Hay disputas abiertas hasta el 7 de diciembre: el resultado puede cambiar.' : ''}</p>
     </div>
     ${showLast() ? `<div class="sp-20 rise" style="text-align:center;animation-delay:3.2s"><div class="eyebrow" data-live="eyebrow">${eyebrowTxt()}</div><div class="count" data-live="count">${countdown()}</div><p class="small sp-8">Edición ${S.me.edition}: la lleva el perdedor del año pasado.</p></div>` : ''}
-    <div class="sp-20"><div class="row rise" style="animation-delay:3.4s"><span class="label">Así fue la partida</span><button class="linkbtn" data-act="go-informe">Informe completo</button></div>
+    <button class="btn line sp-20 rise" style="animation-delay:3.3s" data-act="replay">Ver animación mapa</button>
+ <div class="sp-20"><div class="row rise" style="animation-delay:3.4s"><span class="label">Así fue la partida</span><button class="linkbtn" data-act="go-informe">Informe completo</button></div>
       <ol class="card chain">${rows}</ol>
       <p class="small sp-8 rise" style="animation-delay:${base + .1}s">Se publica entero, con las fotos y los vídeos que haya, para todos los jugadores.</p></div>
     <div class="punish push rise sp-20" style="animation-delay:${base + .3}s"><div class="eyebrow">Castigo</div><p>Cena formal en diciembre, a cargo de ${esc(loser)}. Propone cuatro fechas y gana la más votada. Quedan prohibidos el 24 y el 31.</p></div>
